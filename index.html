@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Academic Calculator</title>
+  <meta name="description" content="Calculate your academic marks, SGPA and CGPA easily.">
+
+  <!-- Clean Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Optional Syllabus PDF Parsing & Report Export Libraries -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- Simple Top Navigation (shown on calculator pages) -->
+  <header class="topnav no-print is-hidden" id="topnav">
+    <div class="container topnav-inner">
+      <div class="topnav-left">
+        <button type="button" class="nav-btn" id="navHomeBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="nav-btn" id="navBackBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Back</span>
+        </button>
+      </div>
+
+      <span class="topnav-brand" id="topnavTitle">Academic Calculator</span>
+
+      <div class="topnav-right">
+        <button type="button" class="nav-btn nav-btn-accent" id="navResultsBtn">
+          <span>View Results</span>
+        </button>
+        <button type="button" class="nav-btn nav-btn-danger" id="navResetBtn">
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <!-- ==================== HOME SCREEN (3 LARGE CARDS ONLY) ==================== -->
+    <section class="view is-active" id="view-home" aria-labelledby="homeTitle">
+      <div class="container home-wrap">
+        <div class="home-header">
+          <h1 id="homeTitle">ACADEMIC CALCULATOR</h1>
+          <p class="home-subtitle">Calculate your academic marks, SGPA and CGPA easily.</p>
+        </div>
+
+        <div class="home-cards">
+          <!-- Card 1: Internal Marks -->
+          <div class="home-card card-internal" role="button" tabindex="0" data-open="internal">
+            <div class="home-card-icon icon-teal">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+            </div>
+            <h2>Internal Marks Calculator</h2>
+            <p>Enter your subject-wise internal assessment marks and get your final internal marks out of 60.</p>
+            <button type="button" class="btn btn-teal btn-block" data-open="internal">Calculate Internal Marks</button>
+          </div>
+
+          <!-- Card 2: External & Semester Marks -->
+          <div class="home-card card-external" role="button" tabindex="0" data-open="external">
+            <div class="home-card-icon icon-blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <line x1="3" y1="9" x2="21" y2="9"/>
+                <line x1="9" y1="21" x2="9" y2="9"/>
+              </svg>
+            </div>
+            <h2>External &amp; Semester Calculator</h2>
+            <p>Enter your subject-wise internal, semester and external marks to calculate your final subject results and SGPA.</p>
+            <button type="button" class="btn btn-blue btn-block" data-open="external">Calculate External Marks</button>
+          </div>
+
+          <!-- Card 3: CGPA Calculator -->
+          <div class="home-card card-cgpa" role="button" tabindex="0" data-open="cgpa">
+            <div class="home-card-icon icon-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+            </div>
+            <h2>CGPA Calculator</h2>
+            <p>Calculate your CGPA using your semester SGPAs or your previously known CGPA.</p>
+            <button type="button" class="btn btn-green btn-block" data-open="cgpa">Calculate CGPA</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 1: INTERNAL MARKS CALCULATOR ==================== -->
+    <section class="view" id="view-internal" aria-labelledby="internalHeading">
+      <div class="container">
+        <div class="section-header">
+          <h1 id="internalHeading">Enter Your Internal Assessment Marks</h1>
+          <p>Add your subjects and enter the marks you obtained in each assessment. Your internal marks will be calculated automatically.</p>
+        </div>
+
+        <!-- Simple Add Subject Box -->
+        <div class="card">
+          <div class="card-top-row">
+            <h2>Add Subject</h2>
+            <div class="tool-links">
+              <label class="btn btn-light btn-sm" for="pdfInputInternal">Upload Syllabus PDF (Optional)</label>
+              <input type="file" id="pdfInputInternal" accept="application/pdf,.pdf" class="visually-hidden">
+              <button type="button" class="btn btn-light btn-sm" data-open-modal="pasteModal">Paste Subjects</button>
+            </div>
+          </div>
+          <form class="add-row" id="intAddSubjectForm" novalidate>
+            <div class="field field-grow">
+              <label for="intSubjName">Subject Name</label>
+              <input type="text" id="intSubjName" placeholder="e.g. Data Structures" autocomplete="off">
+            </div>
+            <div class="field field-type">
+              <label for="intSubjType">Subject Type</label>
+              <select id="intSubjType">
+                <option value="theory">Theory Subject</option>
+                <option value="combined">Combined (Theory + Lab)</option>
+                <option value="lab">Lab-only Subject</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-teal">+ Add Subject</button>
+          </form>
+          <p class="form-msg is-hidden" id="intAddError"></p>
+        </div>
+
+        <!-- Internal Assessment Entry Table: Subjects WITH Semester Exam -->
+        <div class="card card-flush" id="intExamSection">
+          <div class="card-pad-head">
+            <h2>Theory &amp; Combined Subjects</h2>
+            <span class="sub-hint">Enter your marks in each box below.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="calc-table">
+              <thead>
+                <tr class="group-row">
+                  <th rowspan="2" class="sticky-col subj-col">Subject Name</th>
+                  <th colspan="6" class="grp-a">Module 1</th>
+                  <th colspan="6" class="grp-b">Module 2</th>
+                  <th rowspan="2" class="grp-c">CLA5<small>/10</small></th>
+                  <th rowspan="2" class="grp-res">Internal<small>/60</small></th>
+                  <th rowspan="2" class="act-col"></th>
+                </tr>
+                <tr class="sub-row">
+                  <th class="b-left-a">FA1<small>/10</small></th>
+                  <th>FA2<small>/20</small></th>
+                  <th>CLA1-A<small>/10</small></th>
+                  <th>CLA1-B<small>/10</small></th>
+                  <th>CLA2-A<small>/10</small></th>
+                  <th class="b-right-a">CLA2-B<small>/10</small></th>
+                  <th class="b-left-b">FA3<small>/10</small></th>
+                  <th>FA4<small>/20</small></th>
+                  <th>CLA3-A<small>/10</small></th>
+                  <th>CLA3-B<small>/10</small></th>
+                  <th>CLA4-A<small>/10</small></th>
+                  <th class="b-right-b">CLA4-B<small>/10</small></th>
+                </tr>
+              </thead>
+              <tbody id="intExamBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-msg is-hidden" id="intExamEmpty">No theory or combined subjects added yet.</div>
+        </div>
+
+        <!-- Internal Assessment Entry Table: Lab-only Subjects -->
+        <div class="card card-flush" id="intLabSection">
+          <div class="card-pad-head">
+            <h2>Lab-only Subjects</h2>
+            <span class="sub-hint">Enter your CLA marks in each box below.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="calc-table">
+              <thead>
+                <tr class="group-row">
+                  <th class="sticky-col subj-col">Subject Name</th>
+                  <th class="b-left-a">CLA1<small>/10</small></th>
+                  <th>CLA2<small>/10</small></th>
+                  <th>CLA3<small>/10</small></th>
+                  <th class="b-right-a">CLA4<small>/10</small></th>
+                  <th class="grp-c">CLA5<small>/20</small></th>
+                  <th class="grp-res">Internal<small>/60</small></th>
+                  <th class="act-col"></th>
+                </tr>
+              </thead>
+              <tbody id="intLabBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-msg is-hidden" id="intLabEmpty">No lab-only subjects added yet.</div>
+        </div>
+
+        <!-- Separate Results Section for Internal Marks -->
+        <div class="card results-panel" id="internalResultsSection">
+          <div class="card-top-row">
+            <h2>Your Internal Marks Results</h2>
+            <span class="result-pill-green" id="intAvgPill">Average: — / 60</span>
+          </div>
+          <div class="table-wrap">
+            <table class="calc-table simple-result-table">
+              <thead>
+                <tr>
+                  <th>Subject Name</th>
+                  <th>Subject Type</th>
+                  <th class="text-right">Final Internal Marks</th>
+                </tr>
+              </thead>
+              <tbody id="intResultsBody"></tbody>
+            </table>
+          </div>
+          <div class="results-next-row">
+            <p>Your internal marks are saved automatically.</p>
+            <button type="button" class="btn btn-blue" data-open="external">Go to External &amp; Semester Calculator &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: EXTERNAL & SEMESTER MARKS + SGPA ==================== -->
+    <section class="view" id="view-external" aria-labelledby="externalHeading">
+      <div class="container">
+        <div class="section-header">
+          <h1 id="externalHeading">Enter Your Semester &amp; External Marks</h1>
+          <p>Enter your marks and view your results.</p>
+        </div>
+
+        <!-- Semester Selection Gate (No preselection — must choose manually) -->
+        <div class="card sem-select-card" id="extSemSelectCard">
+          <h2 class="sem-select-heading">Which semester are you currently studying?</h2>
+          <p class="sub-hint" style="margin:4px 0 18px;">Select your current semester to continue.</p>
+          <div class="sem-option-grid" id="extSemOptionGrid" role="group" aria-label="Select current semester">
+            <button type="button" class="sem-option-btn" data-select-sem="1-1"><strong>1-1</strong><span>First Year &ndash; First Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="1-2"><strong>1-2</strong><span>First Year &ndash; Second Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="2-1"><strong>2-1</strong><span>Second Year &ndash; First Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="2-2"><strong>2-2</strong><span>Second Year &ndash; Second Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="3-1"><strong>3-1</strong><span>Third Year &ndash; First Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="3-2"><strong>3-2</strong><span>Third Year &ndash; Second Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="4-1"><strong>4-1</strong><span>Fourth Year &ndash; First Semester</span></button>
+            <button type="button" class="sem-option-btn" data-select-sem="4-2"><strong>4-2</strong><span>Fourth Year &ndash; Second Semester</span></button>
+          </div>
+        </div>
+
+        <!-- Selected Semester Indicator (shown after choosing) -->
+        <div class="selected-sem-bar is-hidden" id="extSelectedSemBar">
+          <span>Current Semester: <strong id="extSelectedSemLabel"></strong></span>
+        </div>
+
+        <!-- Sequential 3-Step Subject Entry Wizard -->
+        <div class="is-hidden" id="extWizardContainer">
+          <!-- Progress Indicator -->
+          <div class="wizard-stepper" aria-label="Subject entry progress">
+            <div class="wiz-step is-active" id="wizStep1Indicator">
+              <span class="wiz-num">1</span>
+              <span class="wiz-text">
+                <strong>Step 1 of 3</strong>
+                <small>Internal + Semester + External</small>
+              </span>
+            </div>
+            <span class="wiz-line" aria-hidden="true"></span>
+            <div class="wiz-step" id="wizStep2Indicator">
+              <span class="wiz-num">2</span>
+              <span class="wiz-text">
+                <strong>Step 2 of 3</strong>
+                <small>Internal + External Only</small>
+              </span>
+            </div>
+            <span class="wiz-line" aria-hidden="true"></span>
+            <div class="wiz-step" id="wizStep3Indicator">
+              <span class="wiz-num">3</span>
+              <span class="wiz-text">
+                <strong>Step 3 of 3</strong>
+                <small>Internal + Semester Only</small>
+              </span>
+            </div>
+          </div>
+
+          <!-- Confirmation feedback banner after clicking OK -->
+          <div class="wiz-confirm-banner is-hidden" id="wizConfirmBanner" role="status"></div>
+
+          <!-- Single Active Category Card -->
+          <div class="card" id="extWizardCard">
+            <div class="card-top-row">
+              <div>
+                <span class="wiz-badge" id="wizStepBadge">Step 1 of 3</span>
+                <h2 id="wizHeading" style="margin-top:6px;">Subjects with Internal, Semester &amp; External</h2>
+                <ul class="wiz-criteria-list" id="wizCriteriaList"></ul>
+              </div>
+              <div class="tool-links">
+                <label class="btn btn-light btn-sm" for="pdfInputExternal">Upload Syllabus PDF (Optional)</label>
+                <input type="file" id="pdfInputExternal" accept="application/pdf,.pdf" class="visually-hidden">
+                <button type="button" class="btn btn-light btn-sm" data-open-modal="pasteModal">Paste Subjects</button>
+              </div>
+            </div>
+
+            <form class="add-row" id="extAddSubjectForm" novalidate>
+              <div class="field field-grow">
+                <label for="extSubjName">Subject Name</label>
+                <input type="text" id="extSubjName" placeholder="e.g. Data Structures" autocomplete="off">
+              </div>
+              <div class="field field-sm">
+                <label for="extSubjCredits">Credits</label>
+                <input type="number" id="extSubjCredits" min="0.5" max="20" step="0.5" placeholder="e.g. 4">
+              </div>
+              <button type="submit" class="btn btn-blue">+ Add Subject</button>
+            </form>
+            <p class="form-msg is-hidden" id="extAddError"></p>
+
+            <!-- Active Step Editable Subject List -->
+            <div class="table-wrap" style="margin-top:18px;" id="wizTableWrap">
+              <table class="calc-table simple-result-table">
+                <thead>
+                  <tr>
+                    <th class="text-center" style="width:52px;">#</th>
+                    <th>Subject Name</th>
+                    <th class="text-center" style="width:120px;">Credits</th>
+                    <th class="act-col"></th>
+                  </tr>
+                </thead>
+                <tbody id="wizSubjectsBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-msg is-hidden" id="wizEmptyMsg">No subjects added in this category yet. Add subjects above, or click OK to continue if you have none in this category.</div>
+
+            <!-- Confirm Step Button (No Back button — one-way lock) -->
+            <div class="wiz-footer">
+              <span class="sub-hint" id="wizFooterHint">You can edit or delete subjects in this step before confirming. Once confirmed, this category is locked.</span>
+              <button type="button" class="btn btn-green btn-lg" id="wizConfirmBtn">OK &ndash; Confirm Subjects</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Combined Marks Entry Table (Shown after Step 3 is confirmed; all subjects locked) -->
+        <div class="is-hidden" id="extMarksSection">
+          <div class="wiz-confirm-banner" id="extAllConfirmedBanner" role="status">
+            All three subject categories are confirmed and locked. Enter your marks below to view your final results and SGPA.
+          </div>
+
+          <div class="card card-flush">
+            <div class="card-pad-head">
+              <h2>Enter Your Marks</h2>
+              <span class="sub-hint">Internal marks from the Internal Marks Calculator fill in automatically, or you can type them directly.</span>
+            </div>
+            <div class="table-wrap">
+              <table class="calc-table ext-table">
+                <thead>
+                  <tr>
+                    <th class="sticky-col subj-col">Subject Name</th>
+                    <th class="text-center">Subject Type</th>
+                    <th class="text-center">Credits</th>
+                    <th class="text-center">Internal<small>Out of 60</small></th>
+                    <th class="text-center">Semester Exam<small>Out of 80</small></th>
+                    <th class="text-center">External Lab<small>Out of 40</small></th>
+                    <th class="text-center grp-res">Final Marks<small>Out of 100</small></th>
+                  </tr>
+                </thead>
+                <tbody id="extMarksBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Optional R22 Grade Point Input Notice (shown only when R22 selected) -->
+          <div class="card r22-note-card is-hidden" id="extR22Panel">
+            <div class="card-top-row">
+              <h2>R22 Grade Points</h2>
+              <span class="sub-hint">R22 uses relative grading. Enter each subject&rsquo;s grade point (0&ndash;10) in the results table below to compute SGPA.</span>
+            </div>
+          </div>
+
+          <!-- Separate SGPA & Final Results Section -->
+          <div class="card results-panel" id="externalResultsSection">
+            <div class="sgpa-banner">
+              <div class="sgpa-main">
+                <span class="sgpa-label" id="resSgpaLabel">Your SGPA</span>
+                <strong class="sgpa-number" id="resSgpaValue">—</strong>
+              </div>
+              <div class="sgpa-stats">
+                <div class="mini-stat">
+                  <span>Total Credits</span>
+                  <strong id="resTotalCredits">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Total Marks</span>
+                  <strong id="resTotalMarks">0.00 / 0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span>Overall Percentage</span>
+                  <strong id="resOverallPct">0.00%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-top-row" style="margin-top:20px;">
+              <h2>Subject-wise Results</h2>
+              <div class="tool-links no-print">
+                <button type="button" class="btn btn-light btn-sm" id="exportPdfBtn">Download PDF</button>
+                <button type="button" class="btn btn-light btn-sm" id="exportExcelBtn">Export Excel</button>
+                <button type="button" class="btn btn-light btn-sm" id="printBtn">Print</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="calc-table simple-result-table">
+                <thead>
+                  <tr>
+                    <th>Subject Name</th>
+                    <th class="text-center">Credits</th>
+                    <th class="text-right">Final Marks</th>
+                    <th class="text-right">Percentage</th>
+                    <th class="text-center">Grade</th>
+                    <th>Grade Category</th>
+                    <th class="text-center">Grade Points</th>
+                  </tr>
+                </thead>
+                <tbody id="extResultsBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Optional Calculate CGPA Button -->
+            <div class="results-next-row no-print">
+              <p>Finished? You can stop here, or optionally calculate your CGPA with this SGPA.</p>
+              <button type="button" class="btn btn-green btn-lg" id="goToCgpaFromSgpaBtn">Calculate CGPA &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: INDEPENDENT CGPA CALCULATOR ==================== -->
+    <section class="view" id="view-cgpa" aria-labelledby="cgpaHeading">
+      <div class="container cgpa-wrap">
+        <div class="section-header">
+          <h1 id="cgpaHeading">How would you like to calculate your CGPA?</h1>
+          <p>Choose either method below. You can switch anytime without losing your entered values.</p>
+        </div>
+
+        <!-- Two Method Cards (Neither auto-selected) -->
+        <div class="cgpa-methods">
+          <button type="button" class="method-card" data-method="method1" aria-selected="false">
+            <span class="method-tag tag-blue">Method 1</span>
+            <h2>Using All Semester SGPAs</h2>
+            <p>Enter your completed semester SGPAs to calculate your overall CGPA.</p>
+            <span class="method-action">Select Method 1 &rarr;</span>
+          </button>
+
+          <button type="button" class="method-card" data-method="method2" aria-selected="false">
+            <span class="method-tag tag-green">Method 2</span>
+            <h2>Using Previous CGPA</h2>
+            <p>If you already know your previous CGPA, enter it along with your current semester SGPA.</p>
+            <span class="method-action">Select Method 2 &rarr;</span>
+          </button>
+        </div>
+
+        <!-- Method 1 Form -->
+        <div class="card is-hidden" id="cgpaMethod1Card">
+          <div class="card-top-row">
+            <h2>Method 1: Using All Semester SGPAs</h2>
+            <button type="button" class="btn btn-light btn-sm" data-method="method2">Switch to Method 2</button>
+          </div>
+
+          <div class="field is-hidden" id="m1SemSelectWrap" style="max-width:340px;margin-bottom:14px;">
+            <label for="m1SemSelect">Select your current semester:</label>
+            <select id="m1SemSelect">
+              <option value="">&mdash; Select current semester &mdash;</option>
+              <option value="1-1">1-1 (First Year &ndash; First Semester)</option>
+              <option value="1-2">1-2 (First Year &ndash; Second Semester)</option>
+              <option value="2-1">2-1 (Second Year &ndash; First Semester)</option>
+              <option value="2-2">2-2 (Second Year &ndash; Second Semester)</option>
+              <option value="3-1">3-1 (Third Year &ndash; First Semester)</option>
+              <option value="3-2">3-2 (Third Year &ndash; Second Semester)</option>
+              <option value="4-1">4-1 (Fourth Year &ndash; First Semester)</option>
+              <option value="4-2">4-2 (Fourth Year &ndash; Second Semester)</option>
+            </select>
+          </div>
+
+          <p class="sub-hint is-hidden" id="m1SelectedSemNote" style="margin:0 0 12px;"></p>
+
+          <div class="table-wrap is-hidden" id="m1TableWrap" style="margin-top:8px;">
+            <table class="calc-table simple-result-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th class="text-center">SGPA (0&ndash;10)</th>
+                </tr>
+              </thead>
+              <tbody id="m1SemBody"></tbody>
+            </table>
+          </div>
+          <div class="empty-msg is-hidden" id="m1NeedSemMsg">Select your current semester above to enter your completed semester SGPAs.</div>
+        </div>
+
+        <!-- Method 2 Form (Simplified: Previous CGPA + Current SGPA only) -->
+        <div class="card is-hidden" id="cgpaMethod2Card">
+          <div class="card-top-row">
+            <h2>Method 2: Using Previous CGPA</h2>
+            <button type="button" class="btn btn-light btn-sm" data-method="method1">Switch to Method 1</button>
+          </div>
+
+          <div class="m2-simple-grid">
+            <div class="field">
+              <label for="m2PrevCgpa">Enter your previous CGPA:</label>
+              <input type="number" id="m2PrevCgpa" min="0" max="10" step="0.01" placeholder="e.g. 8.52">
+            </div>
+
+            <!-- Shown when SGPA is already calculated from External Calculator -->
+            <div class="m2-auto-sgpa is-hidden" id="m2AutoSgpaBox">
+              <span class="m2-auto-label" id="m2AutoSgpaLabel">Current SGPA (from External Calculator)</span>
+              <strong class="mono" id="m2AutoSgpaVal">&mdash;</strong>
+            </div>
+
+            <!-- Shown ONLY when using CGPA independently without External SGPA -->
+            <div class="field is-hidden" id="m2ManualSgpaWrap">
+              <label for="m2CurrentSgpa">Current SGPA (0&ndash;10):</label>
+              <input type="number" id="m2CurrentSgpa" min="0" max="10" step="0.01" placeholder="e.g. 8.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- Prominent CGPA Results Card -->
+        <div class="card cgpa-result-card is-hidden" id="cgpaResultsSection">
+          <span class="cgpa-result-label" id="cgpaResultMethodLabel">Your CGPA</span>
+          <strong class="cgpa-result-number" id="cgpaResultValue">—</strong>
+          <div class="cgpa-result-meta" id="cgpaResultMeta"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Paste Subjects Modal -->
+  <div class="modal-backdrop is-hidden no-print" id="pasteModal" role="dialog" aria-modal="true" aria-labelledby="pasteModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="pasteModalTitle">Paste Subjects</h3>
+        <button type="button" class="close-x" data-close-modal="pasteModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Paste one subject per line (for example: <code>Data Structures 4</code> or <code>DBMS Lab, 1.5</code>).</p>
+        <textarea id="pasteTextarea" rows="7" placeholder="Data Structures 4&#10;Operating Systems 3&#10;DBMS Lab 1.5"></textarea>
+        <p class="form-msg is-hidden" id="pasteError"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-light" data-close-modal="pasteModal">Cancel</button>
+        <button type="button" class="btn btn-blue" id="parsePasteBtn">Add Subjects</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop is-hidden no-print" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box modal-sm">
+      <div class="modal-head">
+        <h3 id="resetModalTitle">Reset Saved Data</h3>
+        <button type="button" class="close-x" data-close-modal="resetModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to reset your academic data? This clears only the data saved on this browser and device and cannot be undone.</p>
+      </div>
+      <div class="modal-foot modal-stack">
+        <button type="button" class="btn btn-light" id="resetMarksOnlyBtn">Clear Marks Only (Keep Subjects)</button>
+        <button type="button" class="btn btn-danger" id="resetAllBtn">Yes, Reset Everything</button>
+        <button type="button" class="btn btn-ghost" data-close-modal="resetModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-wrap no-print" id="toastWrap" aria-live="polite"></div>
+
+  <script defer src="script.js"></script>
+</body>
+</html>
